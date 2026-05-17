@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Message": {
+      "title": "Message",
+      "description": "A single chat message",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "text": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "ai"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "toolCall": { "type": "object" }
+      },
+      "required": ["userId", "text", "role", "timestamp"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile and subscription status",
+      "type": "object",
+      "properties": {
+        "isPro": { "type": "boolean" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["isPro"]
+    }
+  },
+  "firestore": {
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Chat messages stored for persistence"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User subscription data"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Astra AI by NexVerse",
+  "description": "A highly accurate, powerful AI assistant created by Shivam Kumar (Founder of NexVerse), featuring advanced image, video, and music generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

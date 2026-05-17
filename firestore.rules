@@ -1,0 +1,62 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Message validation
+    function isValidMessage(data) {
+      return data.userId is string 
+        && data.userId == request.auth.uid
+        && data.text is string 
+        && data.text.size() <= 10000
+        && data.role in ['user', 'ai']
+        && data.timestamp == request.time;
+    }
+
+    match /messages/{messageId} {
+      allow create: if isSignedIn() 
+        && isValidId(messageId)
+        && isValidMessage(request.resource.data);
+      
+      allow read, list: if isSignedIn() 
+        && resource.data.userId == request.auth.uid;
+      
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().role == existing().role
+        && incoming().text == existing().text
+        && incoming().timestamp == existing().timestamp;
+      
+      allow delete: if isSignedIn() 
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      // For this demo, allow users to self-upgrade if they don't have a profile yet
+      // In production, this would be handled by a server-side Stripe webhook
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() 
+        && request.auth.uid == userId
+        && (!existing().isPro || incoming().isPro == existing().isPro); // Can't downgrade in this demo
+    }
+  }
+}
